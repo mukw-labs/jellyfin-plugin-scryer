@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/scryer-media/jellyfin-plugin-scryer/main/artwork/scryer-plugin.png",
     "versions": [
       {
+        "version": "0.1.25.1",
+        "changelog": "Experimental fork: fix Modern navigation stacking and dynamically compensate for page overlap.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/mukw-labs/jellyfin-plugin-scryer/releases/download/v0.1.25.0/Jellyfin.Plugin.Scryer_0.1.25.1.zip",
+        "checksum": "1288c7773dbc8e7f89d0b67c84806db3",
+        "timestamp": "2026-12-03T04:24:40Z"
+      },
+      {
+        "version": "0.1.25.0",
+        "changelog": "Experimental fork: fix Modern navigation stacking and dynamically compensate for page overlap.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/mukw-labs/jellyfin-plugin-scryer/releases/download/v0.1.25.0/Jellyfin.Plugin.Scryer_0.1.25.0.zip",
+        "checksum": "97980c78ea79bdc4092a4595c76a49f8",
+        "timestamp": "2026-12-03T04:24:40Z"
+      },
+      {
         "version": "0.1.24.1",
         "changelog": "Adds Jellyfin 12 native library search and movie/series recommendations with per-user access controls, plus Modern web navigation. Retains Jellyfin 10.11 support through a separate .NET 9 package. Improves OAuth return navigation and recommendation ID matching. Enable Scryer in each library's similar-item providers to use native recommendations.",
         "targetAbi": "12.0.0.0",

@@ -236,12 +236,14 @@ test('Modern navigation measures overlap without accumulating offsets and cleans
     let bottom = 117.625;
     const nav = { getBoundingClientRect() { return { height: bottom - 48, bottom }; } };
     const pages = {
-        parentElement: { getBoundingClientRect() { return { top: 48 }; } },
         getBoundingClientRect() { return { top: bottom, bottom, height: 0 }; },
-        style: {
+        parentElement: {
+            getBoundingClientRect() { return { top: 48 }; },
+            style: {
             getPropertyValue(key) { return values.get(key); },
             setProperty(key, value) { values.set(key, value); },
             removeProperty(key) { values.delete(key); }
+            }
         }
     };
     Scryer._testing.syncModernLayout(nav, pages);
@@ -256,4 +258,11 @@ test('Modern navigation measures overlap without accumulating offsets and cleans
     assert.equal(values.get('--scryer-nav-offset'), '0px');
     Scryer._testing.clearModernLayout();
     assert.equal(values.has('--scryer-nav-offset'), false);
+});
+
+test('Modern page positioning targets sibling native pages via common main ancestor', () => {
+    const css = fs.readFileSync(path.join(webRoot, 'scryer-styles.js'), 'utf8');
+    assert.ok(css.includes('main:has(.scryerModernNav) .mainAnimatedPage:not(.scryer-runtime-owned)'));
+    assert.ok(css.includes('top:var(--scryer-nav-offset,0px)!important'));
+    assert.ok(css.includes('height:calc(100% - var(--scryer-nav-offset,0px))!important'));
 });

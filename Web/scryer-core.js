@@ -207,6 +207,7 @@
         state.featureConfigKey = null;
         PAGES = PAGE_DEFINITIONS.slice();
         Scryer.PAGES = PAGES;
+        clearModernLayout();
         Scryer.lifecycle.disposeAll();
         document.querySelectorAll('.scryerSection, [id^="scryer-page-"], .scryer-runtime-owned').forEach(function (element) { element.remove(); });
         if (document.body && document.body.classList) document.body.classList.remove('scryerPageActive');
@@ -664,6 +665,52 @@
         }), scope.guard(function (error) { renderConnectionState(container, codeToConnectionState(error.code), scope, page, error.message); }));
     };
 
+    // Keep the absolute-positioned Jellyfin pages below the injected Modern nav.
+    // Measure the actual overlap rather than assuming a fixed toolbar height.
+    var modernLayout = null;
+    function clearModernLayout() {
+        if (!modernLayout) return;
+        if (modernLayout.observer) modernLayout.observer.disconnect();
+        modernLayout.pages.style.removeProperty('--scryer-nav-offset');
+        modernLayout = null;
+    }
+    function updateModernLayout() {
+        if (!modernLayout) return;
+        var nav = modernLayout.nav, pages = modernLayout.pages;
+        if (nav.isConnected === false || pages.isConnected === false) {
+            clearModernLayout();
+            return;
+        }
+        var navRect = nav.getBoundingClientRect();
+        var pagesRect = pages.getBoundingClientRect();
+        // The offset is applied to child pages, not the measured container,
+        // so measuring again does not accumulate the previous adjustment.
+        var offset = navRect.height ? Math.ceil(Math.max(0, navRect.bottom - pagesRect.top)) : 0;
+        var value = offset + 'px';
+        if (pages.style.getPropertyValue('--scryer-nav-offset') !== value)
+            pages.style.setProperty('--scryer-nav-offset', value);
+    }
+    function syncModernLayout(nav, pages) {
+        if (!nav || !pages || !nav.getBoundingClientRect || !pages.getBoundingClientRect || !pages.style) {
+            clearModernLayout();
+            return;
+        }
+        var spacer = pages.parentElement && pages.parentElement.previousElementSibling;
+        if (!modernLayout || modernLayout.nav !== nav || modernLayout.pages !== pages || modernLayout.spacer !== spacer) {
+            clearModernLayout();
+            modernLayout = { nav: nav, pages: pages, spacer: spacer, observer: null };
+            if (typeof window.ResizeObserver === 'function') {
+                modernLayout.observer = new window.ResizeObserver(updateModernLayout);
+                modernLayout.observer.observe(nav);
+                modernLayout.observer.observe(pages);
+                if (spacer) modernLayout.observer.observe(spacer);
+            }
+        }
+        updateModernLayout();
+    }
+    Scryer._testing.syncModernLayout = syncModernLayout;
+    Scryer._testing.clearModernLayout = clearModernLayout;
+
     function ensureSection() {
         if (/^#\/(?:dashboard(?:\/|\?|$)|configurationpage(?:\?|$))/.test(window.location.hash)) return null;
         var sidebar = document.querySelector('.mainDrawer-scrollContainer');
@@ -671,7 +718,7 @@
         // navigation beside its page container, outside React's rendered page.
         var modernPages = document.querySelector('main .mainAnimatedPages');
         if (modernPages) sidebar = modernPages.parentElement;
-        if (!sidebar || !PAGES.length) return null;
+        if (!sidebar || !PAGES.length) { clearModernLayout(); return null; }
         var section = sidebar.querySelector('.scryerSection');
         if (!section) {
             section = document.createElement('nav');
@@ -681,6 +728,7 @@
             var mediaSection = modernPages || sidebar.querySelector('.libraryMenuOptions');
             if (mediaSection) sidebar.insertBefore(section, mediaSection); else sidebar.appendChild(section);
         }
+        syncModernLayout(modernPages ? section : null, modernPages);
         return section;
     }
     function injectNav() {
@@ -817,6 +865,8 @@
     function installGlobalRuntime() {
         window.addEventListener('hashchange', onNavigation, true);
         window.addEventListener('popstate', onNavigation, true);
+        window.addEventListener('resize', updateModernLayout);
+        if (document.addEventListener) document.addEventListener('viewshow', onNavigation);
         window.addEventListener('message', onOAuthMessage, false);
         state.navObserver = new MutationObserver(function (records) {
             for (var index = 0; index < records.length && index < 64; index++) if (isRuntimeSurface(records[index].target)) { scheduleReconcile(); return; }
@@ -833,7 +883,10 @@
         state.navObserver = null;
         window.removeEventListener('hashchange', onNavigation, true);
         window.removeEventListener('popstate', onNavigation, true);
+        window.removeEventListener('resize', updateModernLayout);
+        if (document.removeEventListener) document.removeEventListener('viewshow', onNavigation);
         window.removeEventListener('message', onOAuthMessage, false);
+        clearModernLayout();
         Scryer.lifecycle.disposeAll();
         document.querySelectorAll('.scryerSection, [id^="scryer-page-"], .scryer-runtime-owned').forEach(function (element) { element.remove(); });
         if (document.body && document.body.classList) document.body.classList.remove('scryerPageActive');

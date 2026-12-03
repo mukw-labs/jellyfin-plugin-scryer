@@ -229,3 +229,30 @@ test('page capability gates distinguish discovery, requests, and view-only pages
     assert.equal(Scryer.ui.hasPageCapability('calendar', [{ canView: false, canRequest: true, canManageTitles: true }]), false);
     assert.equal(Scryer.ui.hasPageCapability('download', [{ canView: true, canRequest: false, canManageTitles: false }]), true);
 });
+
+test('Modern navigation measures overlap without accumulating offsets and cleans up', () => {
+    const Scryer = loadCore();
+    const values = new Map();
+    let bottom = 120;
+    const nav = { getBoundingClientRect() { return { height: 60, bottom }; } };
+    const pages = {
+        getBoundingClientRect() { return { top: 60 }; },
+        style: {
+            getPropertyValue(key) { return values.get(key); },
+            setProperty(key, value) { values.set(key, value); },
+            removeProperty(key) { values.delete(key); }
+        }
+    };
+    Scryer._testing.syncModernLayout(nav, pages);
+    assert.equal(values.get('--scryer-nav-offset'), '60px');
+    Scryer._testing.syncModernLayout(nav, pages);
+    assert.equal(values.get('--scryer-nav-offset'), '60px');
+    bottom = 150;
+    Scryer._testing.syncModernLayout(nav, pages);
+    assert.equal(values.get('--scryer-nav-offset'), '90px');
+    bottom = 60;
+    Scryer._testing.syncModernLayout(nav, pages);
+    assert.equal(values.get('--scryer-nav-offset'), '0px');
+    Scryer._testing.clearModernLayout();
+    assert.equal(values.has('--scryer-nav-offset'), false);
+});

@@ -682,9 +682,9 @@
             return;
         }
         var navRect = nav.getBoundingClientRect();
-        var pagesRect = pages.getBoundingClientRect();
-        // The offset is applied to child pages, not the measured container,
-        // so measuring again does not accumulate the previous adjustment.
+        var pagesRect = modernLayout.host.getBoundingClientRect();
+        // Native pages are absolute relative to the positioned main host, not
+        // their zero-height static wrapper. Measure the host to avoid feedback.
         var offset = navRect.height ? Math.ceil(Math.max(0, navRect.bottom - pagesRect.top)) : 0;
         var value = offset + 'px';
         if (pages.style.getPropertyValue('--scryer-nav-offset') !== value)
@@ -695,14 +695,16 @@
             clearModernLayout();
             return;
         }
-        var spacer = pages.parentElement && pages.parentElement.previousElementSibling;
-        if (!modernLayout || modernLayout.nav !== nav || modernLayout.pages !== pages || modernLayout.spacer !== spacer) {
+        var host = pages.parentElement;
+        if (!host || !host.getBoundingClientRect) { clearModernLayout(); return; }
+        var spacer = host.previousElementSibling;
+        if (!modernLayout || modernLayout.nav !== nav || modernLayout.pages !== pages || modernLayout.host !== host || modernLayout.spacer !== spacer) {
             clearModernLayout();
-            modernLayout = { nav: nav, pages: pages, spacer: spacer, observer: null };
+            modernLayout = { nav: nav, pages: pages, host: host, spacer: spacer, observer: null };
             if (typeof window.ResizeObserver === 'function') {
                 modernLayout.observer = new window.ResizeObserver(updateModernLayout);
                 modernLayout.observer.observe(nav);
-                modernLayout.observer.observe(pages);
+                modernLayout.observer.observe(host);
                 if (spacer) modernLayout.observer.observe(spacer);
             }
         }

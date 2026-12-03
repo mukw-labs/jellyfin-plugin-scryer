@@ -233,10 +233,11 @@ test('page capability gates distinguish discovery, requests, and view-only pages
 test('Modern navigation measures overlap without accumulating offsets and cleans up', () => {
     const Scryer = loadCore();
     const values = new Map();
-    let bottom = 120;
-    const nav = { getBoundingClientRect() { return { height: 60, bottom }; } };
+    let bottom = 117.625;
+    const nav = { getBoundingClientRect() { return { height: bottom - 48, bottom }; } };
     const pages = {
-        getBoundingClientRect() { return { top: 60 }; },
+        parentElement: { getBoundingClientRect() { return { top: 48 }; } },
+        getBoundingClientRect() { return { top: bottom, bottom, height: 0 }; },
         style: {
             getPropertyValue(key) { return values.get(key); },
             setProperty(key, value) { values.set(key, value); },
@@ -244,13 +245,13 @@ test('Modern navigation measures overlap without accumulating offsets and cleans
         }
     };
     Scryer._testing.syncModernLayout(nav, pages);
-    assert.equal(values.get('--scryer-nav-offset'), '60px');
+    assert.equal(values.get('--scryer-nav-offset'), '70px');
     Scryer._testing.syncModernLayout(nav, pages);
-    assert.equal(values.get('--scryer-nav-offset'), '60px');
-    bottom = 150;
+    assert.equal(values.get('--scryer-nav-offset'), '70px');
+    bottom = 138;
     Scryer._testing.syncModernLayout(nav, pages);
     assert.equal(values.get('--scryer-nav-offset'), '90px');
-    bottom = 60;
+    bottom = 48;
     Scryer._testing.syncModernLayout(nav, pages);
     assert.equal(values.get('--scryer-nav-offset'), '0px');
     Scryer._testing.clearModernLayout();

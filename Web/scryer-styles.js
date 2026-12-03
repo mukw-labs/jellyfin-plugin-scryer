@@ -9,7 +9,7 @@
 
     var STYLE = '' +
         '.scryerModernNav{display:flex;align-items:center;flex-wrap:wrap;gap:.5em;padding:.6em 1em;border-bottom:1px solid currentColor;position:relative;z-index:10;pointer-events:auto;flex-shrink:0;box-sizing:border-box;max-width:100%;background:var(--mui-palette-background-default,var(--background-color,#101010))}' +
-        'main .mainAnimatedPages .mainAnimatedPage:not(.scryer-runtime-owned){margin-top:var(--scryer-nav-offset,0px)!important}' +
+        'main:has(.scryerModernNav) .mainAnimatedPage:not(.scryer-runtime-owned){top:var(--scryer-nav-offset,0px)!important;margin-top:0!important;height:calc(100% - var(--scryer-nav-offset,0px))!important}' +
         '.scryerModernNav .sidebarHeader{margin:0 1em 0 0;font-size:1em}' +
         '.scryerModernNav .navMenuOption{display:inline-flex;align-items:center;gap:.4em;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:100%;white-space:nowrap;padding:.65em;border-radius:.4em;color:inherit;text-decoration:none}' +
         '.scryerModernNav .navMenuOption:hover,.scryerModernNav .navMenuOption:focus-visible{background:rgba(128,128,128,.2)}' +

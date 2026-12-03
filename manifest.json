@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/scryer-media/jellyfin-plugin-scryer/main/artwork/scryer-plugin.png",
     "versions": [
       {
+        "version": "0.1.27.1",
+        "changelog": "Experimental fork: apply the measured navigation offset to the common main ancestor and reposition absolute native pages with compensated height. Browser-confirmed home layout fix.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/mukw-labs/jellyfin-plugin-scryer/releases/download/v0.1.27.0/Jellyfin.Plugin.Scryer_0.1.27.1.zip",
+        "checksum": "befae147f1ed843ad0e8d0cd2787136e",
+        "timestamp": "2026-12-03T04:37:35Z"
+      },
+      {
+        "version": "0.1.27.0",
+        "changelog": "Experimental fork: apply the measured navigation offset to the common main ancestor and reposition absolute native pages with compensated height. Browser-confirmed home layout fix.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/mukw-labs/jellyfin-plugin-scryer/releases/download/v0.1.27.0/Jellyfin.Plugin.Scryer_0.1.27.0.zip",
+        "checksum": "814dee4e5a6e63c497b0126c3835b2e9",
+        "timestamp": "2026-12-03T04:37:35Z"
+      },
+      {
         "version": "0.1.26.1",
         "changelog": "Experimental fork: measure Modern navigation against the positioned main host, compensate absolute page overlap, and constrain navigation button widths.",
         "targetAbi": "12.0.0.0",

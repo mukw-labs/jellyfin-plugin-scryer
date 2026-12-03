@@ -671,13 +671,13 @@
     function clearModernLayout() {
         if (!modernLayout) return;
         if (modernLayout.observer) modernLayout.observer.disconnect();
-        modernLayout.pages.style.removeProperty('--scryer-nav-offset');
+        modernLayout.host.style.removeProperty('--scryer-nav-offset');
         modernLayout = null;
     }
     function updateModernLayout() {
         if (!modernLayout) return;
-        var nav = modernLayout.nav, pages = modernLayout.pages;
-        if (nav.isConnected === false || pages.isConnected === false) {
+        var nav = modernLayout.nav, pages = modernLayout.pages, host = modernLayout.host;
+        if (nav.isConnected === false || pages.isConnected === false || host.isConnected === false) {
             clearModernLayout();
             return;
         }
@@ -687,16 +687,16 @@
         // their zero-height static wrapper. Measure the host to avoid feedback.
         var offset = navRect.height ? Math.ceil(Math.max(0, navRect.bottom - pagesRect.top)) : 0;
         var value = offset + 'px';
-        if (pages.style.getPropertyValue('--scryer-nav-offset') !== value)
-            pages.style.setProperty('--scryer-nav-offset', value);
+        if (host.style.getPropertyValue('--scryer-nav-offset') !== value)
+            host.style.setProperty('--scryer-nav-offset', value);
     }
     function syncModernLayout(nav, pages) {
-        if (!nav || !pages || !nav.getBoundingClientRect || !pages.getBoundingClientRect || !pages.style) {
+        if (!nav || !pages || !nav.getBoundingClientRect || !pages.getBoundingClientRect) {
             clearModernLayout();
             return;
         }
-        var host = pages.parentElement;
-        if (!host || !host.getBoundingClientRect) { clearModernLayout(); return; }
+        var host = nav.closest ? nav.closest('main') : pages.parentElement;
+        if (!host || !host.getBoundingClientRect || !host.style) { clearModernLayout(); return; }
         var spacer = host.previousElementSibling;
         if (!modernLayout || modernLayout.nav !== nav || modernLayout.pages !== pages || modernLayout.host !== host || modernLayout.spacer !== spacer) {
             clearModernLayout();
